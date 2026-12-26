@@ -439,6 +439,37 @@ def preview():
     return 0
 
 
+def demo():
+    """Har tarah ki post ka ek sample abhi group mein bhejta hai (state nahi badalta)."""
+    os.environ["PREVIEW"] = "1"
+    now, failed = datetime.now(IST), 0
+
+    def red():
+        ev = red_events()[:3]
+        return [(cards.events(ev, now, "RED FOLDER NEWS (SAMPLE)"),
+                 f"🚨 <b>RED FOLDER news aisi dikhegi</b> (is hafte ki news)\n\n{event_lines(ev)}{NOTE}")] if ev else []
+
+    def latest():
+        out = []
+        for n in news(now, 72):
+            if len(out) < 3 and not any(similar(n["title"], o["title"]) for o in out):
+                out.append(n)
+        return [post_news(n) for n in out]
+
+    for name, make in (("gold", lambda: [post_gold(now)]), ("btc", lambda: [post_btc(now)]),
+                       ("red", red), ("news", latest)):
+        try:
+            posts = make()
+            for img, cap in posts:
+                send((img, "🧪 <b>TEST POST</b>\n" + cap))
+                time.sleep(2)
+            print(f"{name}: {len(posts)} posted")
+        except Exception as e:
+            failed = 1
+            print(f"ERROR {name}: {type(e).__name__}: {e}")
+    return failed
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "auto"
     if hasattr(sys.stdout, "reconfigure"):
@@ -452,7 +483,9 @@ if __name__ == "__main__":
     elif cmd == "test":
         send(post_rates(datetime.now(IST)))
         print("Test post chali gayi.")
+    elif cmd == "demo":
+        sys.exit(demo())
     elif cmd == "chatid":
         chatid()
     else:
-        sys.exit("use: auto | preview | test | chatid")
+        sys.exit("use: auto | preview | test | demo | chatid")
