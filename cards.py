@@ -1,0 +1,157 @@
+"""Images. Font Pillow ke andar ka hai, isliye PC aur cloud par same dikhta hai."""
+import io
+from PIL import Image, ImageDraw, ImageFont
+import config as C
+
+W, H = 1280, 960
+BG, PANEL, LINE = (13, 17, 26), (23, 29, 42), (44, 53, 72)
+TXT, DIM = (240, 243, 248), (146, 157, 178)
+GOLD, GREEN, RED = (240, 190, 70), (38, 194, 129), (240, 78, 88)
+ACC = {"GOLD": GOLD, "BITCOIN": (247, 147, 26), "FED / US DATA": (92, 142, 255),
+       "FOREX": (60, 200, 200), "INDIA": (255, 153, 51), "MARKETS": (170, 130, 250)}
+
+
+def font(s):
+    return ImageFont.load_default(size=s)
+
+
+def text(d, xy, s, size, fill=TXT, bold=False, anchor="ls"):
+    d.text(xy, s, font=font(size), fill=fill, anchor=anchor,
+           stroke_width=max(1, size // 40) if bold and size >= 30 else 0, stroke_fill=fill)
+
+
+def wrap(d, s, size, width):
+    s = s.translate(str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "–": "-", "—": "-", "₹": "Rs "}))
+    lines, cur = [], ""
+    for w in s.split():
+        if cur and d.textlength(f"{cur} {w}", font=font(size)) > width:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = f"{cur} {w}".strip()
+    return lines + [cur]
+
+
+def base(title, now, accent=GOLD):
+    im = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, W, 10), fill=accent)
+    text(d, (60, 72), C.BRAND, 26, accent, True)
+    text(d, (W - 60, 72), f"{now:%d %b %Y, %I:%M %p} IST", 26, DIM, anchor="rs")
+    text(d, (60, 146), title, 58, TXT, True)
+    text(d, (60, H - 30), "Education only. Not financial advice.", 22, DIM)
+    return im, d
+
+
+def rates(r, now, title, tip=None):
+    im, d = base(title, now)
+    rows = [("GOLD", "XAU/USD per ounce", f"${r['gold']:,.2f}", r["g_ch"], GOLD),
+            ("SILVER", "XAG/USD per ounce", f"${r['silver']:,.2f}", r["s_ch"], (190, 200, 215)),
+            ("BITCOIN", "BTC/USD", f"${r['btc']:,.0f}", r["b_ch"], ACC["BITCOIN"]),
+            ("USD / INR", "1 US dollar", f"Rs {r['inr']:.2f}", r["i_ch"], ACC["FOREX"])]
+    h, y = (118, 180) if tip else (142, 185)
+    for name, sub, val, ch, col in rows:
+        d.rounded_rectangle((60, y, W - 60, y + h - 14), 18, fill=PANEL)
+        d.rounded_rectangle((60, y, 70, y + h - 14), 5, fill=col)
+        m = y + (h - 14) // 2
+        text(d, (100, m + 2), name, 38, TXT, True)
+        text(d, (100, m + 34), sub, 23, DIM)
+        text(d, (930, m + 17), val, 50, TXT, True, "rs")
+        text(d, (W - 95, m + 14), f"{ch:+.2f}%", 36, GREEN if ch >= 0 else RED, True, "rs")
+        y += h
+    if tip:
+        d.rounded_rectangle((60, y + 4, W - 60, H - 75), 18, outline=GOLD, width=2)
+        text(d, (95, y + 54), "STRATEGY TIP", 24, GOLD, True)
+        text(d, (95, y + 100), tip[0], 38, TXT, True)
+        for i, ln in enumerate(wrap(d, tip[1], 27, W - 190)[:2]):
+            text(d, (95, y + 142 + i * 34), ln, 27, DIM)
+    else:
+        text(d, (60, y + 40), "Gold 10 gram (international rate, without duty/GST)", 26, DIM)
+        text(d, (60, y + 98), f"Rs {r['gold10']:,.0f}", 54, GOLD, True)
+    return im
+
+
+def events(ev, now, title):
+    im, d = base(title, now, RED)
+    h = min(200, 700 // len(ev))
+    y = 190
+    for e in ev:
+        d.rounded_rectangle((60, y, W - 60, y + h - 16), 18, fill=PANEL)
+        d.rounded_rectangle((60, y, 72, y + h - 16), 5, fill=RED)
+        m = y + (h - 16) // 2
+        text(d, (100, m), f"{e['at']:%I:%M %p}", 42, RED, True)
+        text(d, (100, m + 38), f"{e['at']:%a %d %b} IST", 23, DIM)
+        size = 40
+        while d.textlength(f"{e['cur']}  {e['title']}", font=font(size)) > 800 and size > 22:
+            size -= 2
+        text(d, (380, m), f"{e['cur']}  {e['title']}", size, TXT, True)
+        text(d, (380, m + 38), f"Forecast {e['forecast']}     Previous {e['previous']}", 25, DIM)
+        y += h
+    return im
+
+
+def news(n, at):
+    acc = ACC.get(n["cat"], GOLD)
+    im, d = base("MARKET NEWS", at, acc)
+    w = d.textlength(n["cat"], font=font(30)) + 50
+    d.rounded_rectangle((60, 225, 60 + w, 281), 28, fill=acc)
+    text(d, (60 + w / 2, 253), n["cat"], 30, BG, True, "mm")
+    size = 76
+    while len(wrap(d, n["title"], size, W - 130)) > 5 and size > 40:
+        size -= 4
+    for i, ln in enumerate(wrap(d, n["title"], size, W - 130)[:6]):
+        text(d, (60, 385 + i * int(size * 1.25)), ln, size, TXT, True)
+    d.line((60, H - 125, W - 60, H - 125), fill=LINE, width=2)
+    text(d, (60, H - 82), f"Source: {n['src']}", 28, acc, True)
+    return im
+
+
+def chart(a, now, sym, dp):
+    col = {"BULLISH": GREEN, "BEARISH": RED}.get(a["trend"], GOLD)
+    im, d = base(f"{sym}  1H", now, col)
+    text(d, (W - 60, 146), f"{a['trend']}   {a['price']:,.{dp}f}", 44, col, True, "rs")
+    b = a["bars"][-90:]
+    x0, x1, y0, y1 = 60, W - 190, 190, H - 85
+    mn, mx = min(x["l"] for x in b), max(x["h"] for x in b)
+    span = mx - mn
+    lv = [v for v in a["res"] + a["sup"] + list(a["supply"] or ()) + list(a["demand"] or ())
+          if mn - span * .6 < v < mx + span * .6]
+    mn, mx = min([mn] + lv) - span * .05, max([mx] + lv) + span * .05
+    Y = lambda v: y1 - (v - mn) / (mx - mn) * (y1 - y0)
+    d.rectangle((x0, y0, x1, y1), fill=(17, 22, 33))
+    for i in range(1, 6):
+        d.line((x0, y0 + (y1 - y0) * i / 6, x1, y0 + (y1 - y0) * i / 6), fill=(29, 36, 51))
+    for k, c, n in (("supply", RED, "SUPPLY  OB+FVG"), ("demand", GREEN, "DEMAND  OB+FVG")):
+        if a[k] and a[k][0] >= mn and a[k][1] <= mx:
+            t, bt = Y(a[k][1]), max(Y(a[k][0]), Y(a[k][1]) + 4)
+            d.rectangle((x0, t, x1, bt), fill=tuple(int(q * .3 + p * .7) for q, p in zip(c, (17, 22, 33))), outline=c)
+            text(d, (x0 + 14, t - 8), n, 21, c, True)
+    st = (x1 - x0 - 20) / len(b)
+    for i, x in enumerate(b):
+        cx = x0 + 10 + st * (i + .5)
+        c = GREEN if x["c"] >= x["o"] else RED
+        d.line((cx, Y(x["h"]), cx, Y(x["l"])), fill=c, width=2)
+        t, bt = Y(max(x["o"], x["c"])), Y(min(x["o"], x["c"]))
+        d.rectangle((cx - st * .34, t, cx + st * .34, max(bt, t + 1)), fill=c)
+    used = [Y(a["price"])]
+    for tag, vs, c in (("R", a["res"], RED), ("S", a["sup"], GREEN)):
+        for i, v in enumerate(vs):
+            if not mn < v < mx:
+                continue
+            y = Y(v)
+            for x in range(int(x0), int(x1), 18):
+                d.line((x, y, x + 9, y), fill=c, width=2)
+            if all(abs(y - u) > 28 for u in used):
+                text(d, (x1 + 12, y), f"{tag}{i + 1} {v:,.{dp}f}", 24, c, True, "lm")
+                used.append(y)
+    y = Y(a["price"])
+    d.line((x0, y, x1, y), fill=GOLD, width=2)
+    d.rounded_rectangle((x1 + 4, y - 18, W - 40, y + 18), 6, fill=GOLD)
+    text(d, (x1 + 14, y), f"{a['price']:,.{dp}f}", 25, BG, True, "lm")
+    return im
+
+
+def png(im):
+    f = io.BytesIO()
+    im.save(f, "PNG")
+    return f.getvalue()
