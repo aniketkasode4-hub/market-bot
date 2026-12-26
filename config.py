@@ -16,7 +16,8 @@ NEWS_MAX_AGE_HOURS = 5
 NEWS_HOURS = (7, 23)                 # sirf is time ke beech news post hogi
 NEWS_MIN_SCORE = 3                   # badhao = kam news, ghatao = zyada news
 FEEDS = {
-    "FXStreet": "https://www.fxstreet.com/rss/news",
+    "ET Commodities": "https://economictimes.indiatimes.com/markets/commodities/rssfeeds/1808152121.cms",
+    "Mint": "https://www.livemint.com/rss/markets",
     "Cointelegraph": "https://cointelegraph.com/rss",
     "Investing.com": "https://www.investing.com/rss/news_11.rss",
     "CNBC": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
