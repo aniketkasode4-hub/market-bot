@@ -8,7 +8,7 @@ on:
         description: "Kya chalana hai"
         type: choice
         default: test
-        options: [test, chatid, auto]
+        options: [test, demo, chatid, auto]
 permissions:
   contents: write
 concurrency:
