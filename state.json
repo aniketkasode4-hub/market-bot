@@ -3,8 +3,15 @@
   "2026-12-26:summary": "2026-12-26T21:36:01.171529+05:30",
   "2026-12-27:rates": "2026-12-27T08:24:58.159136+05:30",
   "2026-12-27:redday": "2026-12-27T08:24:58.159136+05:30",
-  "2026-12-27:gold": "2026-12-27T15:35:51.377886+05:30"
+  "2026-12-27:gold": "2026-12-27T15:35:51.377886+05:30",
+  "2026-12-27:summary": "2026-12-27T22:26:53.950586+05:30"
  },
  "red": {},
- "news": []
+ "news": [
+  {
+   "title": "Bitcoin’s government adoption came with a hefty price tag in 2026",
+   "link": "https://cointelegraph.com/magazine/bitcoins-government-adoption-hefty-price-tag-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "at": "2026-12-27T22:26:53.950586+05:30"
+  }
+ ]
 }
