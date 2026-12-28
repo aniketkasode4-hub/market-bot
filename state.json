@@ -5,7 +5,9 @@
   "2026-12-27:redday": "2026-12-27T08:24:58.159136+05:30",
   "2026-12-27:gold": "2026-12-27T15:35:51.377886+05:30",
   "2026-12-27:summary": "2026-12-27T22:26:53.950586+05:30",
-  "2026-12-28:gold": "2026-12-28T14:24:02.039007+05:30"
+  "2026-12-28:gold": "2026-12-28T14:24:02.039007+05:30",
+  "2026-12-28:btc": "2026-12-28T22:36:56.569011+05:30",
+  "2026-12-28:summary": "2026-12-28T22:36:56.569011+05:30"
  },
  "red": {},
  "news": [
@@ -23,6 +25,11 @@
    "title": "Gold prices slip as Fed rate hike bets, firm dollar weigh",
    "link": "https://www.investing.com/news/commodities-news/gold-prices-slip-as-fed-rate-hike-bets-firm-dollar-weigh-5104231",
    "at": "2026-12-28T14:24:02.039007+05:30"
+  },
+  {
+   "title": "Gold, Silver prices forecast 2027: Dollar strength, Fed rate hike bets cloud recovery prospects | Experts shares rates",
+   "link": "https://www.livemint.com/market/gold-silver-prices-forecast-2027-dollar-strength-fed-rate-hike-bets-cloud-recovery-prospects-experts-shares-rates-11798457493852.html",
+   "at": "2026-12-28T22:36:56.569011+05:30"
   }
  ]
 }
