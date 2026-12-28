@@ -11,14 +11,19 @@ on:
         options: [test, demo, chatid, auto]
 permissions:
   contents: write
+  actions: write
 concurrency:
-  group: market-bot
+  group: market-bot-${{ inputs.task || 'auto' }}
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 355
+    env:
+      TASK: ${{ inputs.task || 'auto' }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
@@ -27,16 +32,16 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          TASK: ${{ inputs.task || 'auto' }}
-        run: python bot.py "$TASK"
-      - name: Yaad rakho kya post ho chuka
-        if: always()
+          PYTHONUNBUFFERED: "1"
         run: |
-          [ -f state.json ] || exit 0
-          git add state.json
-          git diff --cached --quiet && exit 0
           git config user.name "market-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qm "state"
-          git pull -q --rebase
-          git push -q
+          if [ "$TASK" = auto ]; then python bot.py loop; else python bot.py "$TASK"; fi
+      - name: Agla run chalu karo
+        if: ${{ !cancelled() && (inputs.task || 'auto') == 'auto' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED: ${{ job.status != 'success' }}
+        run: |
+          [ "$FAILED" = true ] && sleep 600
+          gh workflow run bot.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f task=auto
