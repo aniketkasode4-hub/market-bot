@@ -10,7 +10,7 @@ SLOTS = {                            # IST time
     "summary": "21:00",              # din ka summary + strategy tip
 }
 EVERY_DAY = {"redday"}               # chhutti ke din bhi (baaki slot sirf trading day)
-LOOP_MINUTES = 330                   # ek run itni der chalta hai
+LOOP_MINUTES = 1                     # ek run itni der chalta hai
 PAIRS = {                            # Yahoo naam, decimal, spread
     "EURUSD": ("EURUSD=X", 5, .00012), "GBPUSD": ("GBPUSD=X", 5, .00012), "USDJPY": ("JPY=X", 3, .015),
     "GBPJPY": ("GBPJPY=X", 3, .03), "USDCAD": ("CAD=X", 5, .00012), "AUDUSD": ("AUDUSD=X", 5, .00012),
