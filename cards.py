@@ -1,5 +1,6 @@
 """Images. Font Pillow ke andar ka hai, isliye PC aur cloud par same dikhta hai."""
 import io
+from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 import config as C
 
@@ -9,6 +10,9 @@ TXT, DIM = (240, 243, 248), (146, 157, 178)
 GOLD, GREEN, RED = (240, 190, 70), (38, 194, 129), (240, 78, 88)
 ACC = {"GOLD": GOLD, "BITCOIN": (247, 147, 26), "FED / US DATA": (92, 142, 255),
        "FOREX": (60, 200, 200), "INDIA": (255, 153, 51), "MARKETS": (170, 130, 250)}
+
+
+LOGO = Image.open(Path(__file__).parent / "logo.png").convert("RGBA").resize((116, 116), Image.LANCZOS)
 
 
 def font(s):
@@ -36,9 +40,10 @@ def base(title, now, accent=GOLD):
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     d.rectangle((0, 0, W, 10), fill=accent)
-    text(d, (60, 72), C.BRAND, 26, accent, True)
+    im.paste(LOGO, (56, 32), LOGO)
+    text(d, (196, 72), C.BRAND, 32, accent, True)
     text(d, (W - 60, 72), f"{now:%d %b %Y, %I:%M %p} IST", 26, DIM, anchor="rs")
-    text(d, (60, 146), title, 58, TXT, True)
+    text(d, (196, 140), title, 52, TXT, True)
     text(d, (60, H - 30), "Education only. Not financial advice.", 22, DIM)
     return im, d
 
@@ -109,7 +114,7 @@ def news(n, at):
 def chart(a, now, sym, dp):
     col = {"BULLISH": GREEN, "BEARISH": RED}.get(a["trend"], GOLD)
     im, d = base(f"{sym}  1H", now, col)
-    text(d, (W - 60, 146), f"{a['trend']}   {a['price']:,.{dp}f}", 44, col, True, "rs")
+    text(d, (W - 60, 140), f"{a['trend']}   {a['price']:,.{dp}f}", 44, col, True, "rs")
     b = a["bars"][-90:]
     x0, x1, y0, y1 = 60, W - 190, 190, H - 85
     mn, mx = min(x["l"] for x in b), max(x["h"] for x in b)
@@ -148,6 +153,72 @@ def chart(a, now, sym, dp):
     d.line((x0, y, x1, y), fill=GOLD, width=2)
     d.rounded_rectangle((x1 + 4, y - 18, W - 40, y + 18), 6, fill=GOLD)
     text(d, (x1 + 14, y), f"{a['price']:,.{dp}f}", 25, BG, True, "lm")
+    return im
+
+
+def levels(b, items, price, now, title, dp):
+    """Candle + har level ka zone, entry, SL, TP."""
+    im, d = base(title, now)
+    f = lambda v: f"{v:,.{dp}f}"
+    n0 = max(0, min([len(b) - 90] + [q["i"] - 4 for q in items if q["i"] > len(b) - 200]))
+    v = b[n0:]
+    P = [price] + [q[k] for q in items for k in ("e", "sl", "tp")]
+    mn, mx = min([x["l"] for x in v] + P), max([x["h"] for x in v] + P)
+    pad = (mx - mn) * .05
+    mn, mx = mn - pad, mx + pad
+    x0, xe, x1, y0, y1 = 60, 720, W - 60, 190, H - 85
+    st = (xe - x0 - 10) / len(v)
+    X = lambda i: x0 + 5 + st * (i - n0 + .5)
+    Y = lambda p: y1 - (p - mn) / (mx - mn) * (y1 - y0)
+    mix = lambda c, a: tuple(int(q * a + p * (1 - a)) for q, p in zip(c, (17, 22, 33)))
+    d.rectangle((x0, y0, x1, y1), fill=(17, 22, 33))
+    w = (x1 - xe - 20) / max(1, len(items))
+    for n, q in enumerate(items):
+        q["x"] = xe + 25 + n * w
+        c = RED if q["sell"] else GREEN
+        a, z = sorted((Y(q["e"]), Y(q["e"] + (q["sl"] - q["e"]) / 1.25)))
+        d.rectangle((max(x0, X(q["i"])), a, q["x"], max(z, a + 4)), fill=mix(c, .3), outline=c)
+        for p, k in ((q["sl"], RED), (q["tp"], GREEN)):
+            a, z = sorted((Y(q["e"]), Y(p)))
+            d.rectangle((q["x"], a, q["x"] + 60, z), fill=mix(k, .55))
+    for i, x in enumerate(v, n0):
+        c = GREEN if x["c"] >= x["o"] else RED
+        d.line((X(i), Y(x["h"]), X(i), Y(x["l"])), fill=c, width=2)
+        a, z = Y(max(x["o"], x["c"])), Y(min(x["o"], x["c"]))
+        d.rectangle((X(i) - st * .34, a, X(i) + st * .34, max(z, a + 1)), fill=c)
+    y = Y(price)
+    d.line((x0, y, xe, y), fill=GOLD, width=2)
+    d.rounded_rectangle((x0 + 8, y - 18, x0 + 148, y + 18), 6, fill=GOLD)
+    text(d, (x0 + 78, y), f(price), 25, BG, True, "mm")
+    for q in items:
+        rows = sorted([[Y(q["tp"]), "TP", q["tp"], GREEN], [Y(q["e"]), "Entry", q["e"], TXT], [Y(q["sl"]), "SL", q["sl"], RED]])
+        text(d, (q["x"], rows[0][0] - 14), "SELL" if q["sell"] else "BUY", 30, RED if q["sell"] else GREEN, True)
+        rows[1][0] = max(rows[1][0], rows[0][0] + 26)
+        rows[2][0] = max(rows[2][0], rows[1][0] + 26)
+        for yy, n, p, c in rows:
+            text(d, (q["x"] + 70, yy), f"{n} {f(p)}", 23, c, True, "lm")
+    if not items:
+        text(d, ((xe + x1) / 2, (y0 + y1) / 2), "No fresh level nearby", 28, DIM, anchor="mm")
+    return im
+
+
+def pairs(rows, now):
+    im, d = base("CURRENCY LEVELS  H4", now)
+    for x, s in ((95, "PAIR"), (400, "SIDE"), (690, "ENTRY"), (930, "STOP LOSS"), (1185, "TARGET")):
+        text(d, (x, 196), s, 22, DIM, anchor="ls" if x < 500 else "rs")
+    y, h = 210, 111
+    for p, dp, price, items in rows:
+        d.rounded_rectangle((60, y, W - 60, y + h - 12), 16, fill=PANEL)
+        text(d, (95, y + 46), p, 36, TXT, True)
+        text(d, (95, y + 78), f"Now {price:.{dp}f}", 22, DIM)
+        for n, q in enumerate(items):
+            yy, c = y + (50 if len(items) == 1 else 28 + n * 43), RED if q["sell"] else GREEN
+            text(d, (400, yy), "SELL" if q["sell"] else "BUY", 28, c, True, "lm")
+            for x, k, cc in ((690, "e", TXT), (930, "sl", RED), (1185, "tp", GREEN)):
+                text(d, (x, yy), f"{q[k]:.{dp}f}", 28, cc, anchor="rm")
+        if not items:
+            text(d, (400, y + 50), "No fresh level nearby", 26, DIM, anchor="lm")
+        y += h
     return im
 
 

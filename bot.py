@@ -1,6 +1,6 @@
-"""Telegram market bot.  python bot.py auto | preview | test | chatid"""
-import html, json, os, re, sys, time
-from datetime import datetime, timedelta, timezone
+"""Telegram market bot.  python bot.py loop | auto | preview | test | demo | chatid"""
+import html, json, os, re, statistics, subprocess, sys, time
+from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 import requests
 import config as C
 import cards
+import levels as LV
 
 IST = timezone(timedelta(hours=5, minutes=30))
 HERE = Path(__file__).parent
@@ -184,9 +185,9 @@ def zone(b, idx, demand, price):
     return min(found, key=lambda z: abs((z[0] + z[1]) / 2 - price)) if found else None
 
 
-def analyse(b, price):
+def analyse(b, price, d=None):
     # futures ko spot par laane ke liye shift
-    d = price - b[-1]["c"]
+    d = price - b[-1]["c"] if d is None else d
     b = [dict(t=x["t"], o=x["o"] + d, h=x["h"] + d, l=x["l"] + d, c=x["c"] + d) for x in b]
     closes = [x["c"] for x in b]
     e50, e200 = ema(closes, 50), ema(closes, 200)
@@ -197,6 +198,23 @@ def analyse(b, price):
                 res=nearest([b[i]["h"] for i in hi], price, True, atr * 2),
                 sup=nearest([b[i]["l"] for i in lo], price, False, atr * 2),
                 supply=zone(b, hi, False, price), demand=zone(b, lo, True, price))
+
+
+# ---------- gold futures -> spot ----------
+SPOTS = []                                            # (samay, spot): loop har chakkar mein ek jodta hai
+
+
+def note_spot():
+    SPOTS.append((time.time(), spot("XAU")))
+    del SPOTS[:-24]
+
+
+def gold_offset():
+    """spot - futures. Yahoo ka futures ~10 min late hota hai, isliye ek hi minute ke bhaav milate hain."""
+    b, _ = bars("GC=F", "1m", "1d")
+    at = {x["t"] // 60: x["c"] for x in b}
+    d = [s - at[int(t // 60)] for t, s in SPOTS if int(t // 60) in at]
+    return statistics.median(d) if len(d) >= 3 else spot("XAU") - b[-1]["c"]
 
 
 # ---------- posts: har function (image, caption) ya None deta hai ----------
@@ -236,7 +254,7 @@ def post_gold(now):
     b, meta = bars("GC=F", "1h", "1mo")
     if time.time() - meta["regularMarketTime"] > 6 * 3600 and not os.environ.get("PREVIEW"):
         return None                                   # weekend / holiday
-    return chart_post(now, "XAUUSD", "🥇 <b>Gold (XAUUSD) Analysis</b>", analyse(b, spot("XAU")), 2)
+    return chart_post(now, "XAUUSD", "🥇 <b>Gold (XAUUSD) Analysis</b>", analyse(b, spot("XAU"), gold_offset()), 2)
 
 
 def post_btc(now):
@@ -256,6 +274,42 @@ def chart_post(now, sym, head, a, dp):
         if a[k]:
             L.append(f"{n}: {f(a[k][0])} - {f(a[k][1])}")
     return cards.chart(a, now, sym, dp), "\n".join(L) + NOTE
+
+
+LEVEL_NOTE = ("\n\n📌 <i>Entry = zone ka pehla touch. Backtest mein aise 10 mein se lagbhag 3-4 level hi TP tak gaye, "
+              "isliye SL zaroori hai.</i>" + NOTE)
+
+
+def level_lines(items, dp):
+    return "\n".join(f"{'🔴 SELL' if x['sell'] else '🟢 BUY'}  <b>{x['e']:,.{dp}f}</b> | SL {x['sl']:,.{dp}f} | TP {x['tp']:,.{dp}f}"
+                     for x in items) or "Paas mein koi naya level nahi"
+
+
+def post_levels(now):
+    off, shift = gold_offset(), lambda b, o: [dict(x, **{k: x[k] + o for k in "ohlc"}) for x in b]
+    out, h1 = [], None
+    for tf, rng in (("H1", "3mo"), ("H4", "6mo"), ("M30", "1mo")):
+        raw, meta = bars("GC=F", "30m" if tf == "M30" else "1h", rng)
+        if time.time() - meta["regularMarketTime"] > 6 * 3600 and not os.environ.get("PREVIEW"):
+            return None
+        b = LV.candles(raw, tf, 18)
+        it = [dict(x, **{k: x[k] + off for k in ("e", "sl", "tp")}) for x in LV.nearest(*b, .6, .03)]
+        h1 = h1 or (shift(b[1], off), it)
+        out.append(f"<b>{tf}</b>\n{level_lines(it, 2)}")
+    return (cards.levels(*h1, spot("XAU"), now, "XAUUSD  H1 LEVELS", 2),
+            f"🥇 <b>Gold ke Aaj ke Level</b> | {now:%d %b}\n\n" + "\n\n".join(out) + LEVEL_NOTE)
+
+
+def post_pairs(now):
+    def one(p):
+        sym, dp, cost = C.PAIRS[p]
+        raw, _ = bars(sym, "1h", "6mo")
+        return p, dp, raw[-1]["c"], LV.nearest(*LV.candles(raw, "H4", 17), cost, .03)
+    with ThreadPoolExecutor(3) as pool:
+        rows = list(pool.map(one, C.PAIRS))
+    return (cards.pairs(rows, now),
+            f"💱 <b>Currency Pairs ke Level (H4)</b> | {now:%d %b}\n\n"
+            + "\n\n".join(f"<b>{p}</b>\n{level_lines(it, dp)}" for p, dp, _, it in rows) + LEVEL_NOTE)
 
 
 def post_summary(now):
@@ -338,11 +392,25 @@ def save(s, now):
     STATE.write_text(json.dumps(s, indent=1, ensure_ascii=False), "utf-8")
 
 
-POSTS = dict(rates=post_rates, redday=post_redday, gold=post_gold, btc=post_btc, summary=post_summary)
+POSTS = dict(rates=post_rates, redday=post_redday, levels=post_levels, pairs=post_pairs, gold=post_gold, btc=post_btc, summary=post_summary)
+
+
+def trading_day(d):
+    """Shanivar, Ravivar, 25 Dec, 1 Jan aur Good Friday ko gold/forex band."""
+    y = d.year
+    a, b, c = y % 19, y // 100, y % 100
+    h = (19 * a + b - b // 4 - (b - (b + 8) // 25 + 1) // 3 + 15) % 30
+    l = (32 + 2 * (b % 4) + 2 * (c // 4) - h - c % 4) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    n = h + l - 7 * m + 114
+    good_friday = date(y, n // 31, n % 31 + 1) - timedelta(days=2)
+    return d.weekday() < 5 and (d.month, d.day) not in ((12, 25), (1, 1)) and d != good_friday
 
 
 def due_slots(now, state):
     for name, hm in C.SLOTS.items():
+        if name not in C.EVERY_DAY and not trading_day(now.date()):
+            continue                                  # chhutti: sirf news
         h, m = map(int, hm.split(":"))
         at = now.replace(hour=h, minute=m, second=0, microsecond=0)
         if at <= now < at + timedelta(hours=C.SLOT_GRACE_HOURS) and f"{now:%Y-%m-%d}:{name}" not in state["slots"]:
@@ -369,6 +437,16 @@ def pick_news(now, state, items):
                                              for n in state["news"])), None)
 
 
+RED = {}
+
+
+def red_cached():
+    """Calendar site baar-baar poochhne par rok deti hai, isliye ghante mein ek baar."""
+    if time.time() - RED.get("t", 0) > 3600:
+        RED.update(ev=red_events(), t=time.time())
+    return RED["ev"]
+
+
 def auto():
     now = datetime.now(IST)
     state, failed = load(), []
@@ -381,7 +459,7 @@ def auto():
             print(f"ERROR {name}: {type(e).__name__}: {e}")
 
     def red():
-        for at, ev in due_red(now, state, red_events()).items():
+        for at, ev in due_red(now, state, red_cached()).items():
             mins = int((at - now).total_seconds() // 60)
             send((cards.events(ev, now, f"RED NEWS IN {mins} MIN"),
                   f"⏰ <b>Alert: {mins} minute mein RED FOLDER news!</b>\n\n{event_lines(ev)}\n\n"
@@ -416,13 +494,44 @@ def auto():
     return 1 if failed else 0
 
 
+def push_state():
+    """Post hote hi state GitHub par, taaki agla run wahi post dobara na bheje."""
+    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, cwd=HERE, timeout=120)
+    if not STATE.exists():
+        return
+    git("add", "state.json")
+    if git("diff", "--cached", "--quiet").returncode:
+        git("commit", "-qm", "state")
+    if git("rev-list", "--count", "@{u}..HEAD").stdout.strip() in ("", "0"):
+        return
+    git("pull", "-q", "--rebase")
+    if git("push", "-q").returncode:
+        print("warning: state push nahi hua, agle chakkar mein phir koshish")
+
+
+def loop():
+    """Ek run mein ghanton chalta hai: har 5 minute par dekhta hai kya bhejna hai."""
+    end = time.time() + C.LOOP_MINUTES * 60
+    while True:
+        for f in ([note_spot] if trading_day(datetime.now(IST).date()) else []) + [auto, push_state]:
+            try:
+                f()
+            except Exception as e:
+                print(f"ERROR {f.__name__}: {type(e).__name__}")
+        sys.stdout.flush()
+        wait = 300 - time.time() % 300 + 5
+        if time.time() + wait > end:
+            return 0
+        time.sleep(wait)
+
+
 def preview():
     """Telegram ke bina sample images banata hai: preview/ folder."""
     os.environ["PREVIEW"] = "1"
     out = HERE / "preview"
     out.mkdir(exist_ok=True)
     now = datetime.now(IST)
-    posts = {k: POSTS[k](now) for k in ("rates", "gold", "btc", "summary")}
+    posts = {k: POSTS[k](now) for k in ("rates", "levels", "pairs", "gold", "btc", "summary")}
     ev = red_events()
     print("red events this week:", [(e["title"], f"{e['at']:%d %b %H:%M}") for e in ev])
     if ev:
@@ -456,7 +565,7 @@ def demo():
                 out.append(n)
         return [post_news(n) for n in out]
 
-    for name, make in (("gold", lambda: [post_gold(now)]), ("btc", lambda: [post_btc(now)]),
+    for name, make in (("levels", lambda: [post_levels(now)]), ("pairs", lambda: [post_pairs(now)]), ("gold", lambda: [post_gold(now)]), ("btc", lambda: [post_btc(now)]),
                        ("red", red), ("news", latest)):
         try:
             posts = make()
@@ -478,6 +587,8 @@ if __name__ == "__main__":
         if not (os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID")):
             sys.exit(print("Setup baaki hai: GitHub Secrets mein token aur group ID daalo."))
         sys.exit(auto())
+    elif cmd == "loop":
+        sys.exit(loop())
     elif cmd == "preview":
         sys.exit(preview())
     elif cmd == "test":
@@ -488,4 +599,4 @@ if __name__ == "__main__":
     elif cmd == "chatid":
         chatid()
     else:
-        sys.exit("use: auto | preview | test | demo | chatid")
+        sys.exit("use: loop | auto | preview | test | demo | chatid")

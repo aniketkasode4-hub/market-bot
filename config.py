@@ -1,13 +1,21 @@
 """Sab settings yahin hain. Token aur group ID yahan KABHI mat likhna."""
-BRAND = "GOLD & MARKET UPDATE"      # image ke upar ka naam
+BRAND = "BIG BULL TRADER"      # image ke upar ka naam
 SLOTS = {                            # IST time
     "rates": "08:00",                # rate card
     "redday": "08:05",               # aaj ki red folder news (ho tabhi)
+    "levels": "09:00",               # gold ke level (entry, SL, TP)
+    "pairs": "09:05",                # 6 currency pair ke H4 level
     "gold": "14:00",                 # XAUUSD chart (Mon-Fri)
     "btc": "17:00",                  # Bitcoin chart
     "summary": "21:00",              # din ka summary + strategy tip
 }
-SLOT_GRACE_HOURS = 3                 # itni der tak late post chalegi
+EVERY_DAY = {"redday"}               # chhutti ke din bhi (baaki slot sirf trading day)
+LOOP_MINUTES = 330                   # ek run itni der chalta hai
+PAIRS = {                            # Yahoo naam, decimal, spread
+    "EURUSD": ("EURUSD=X", 5, .00012), "GBPUSD": ("GBPUSD=X", 5, .00012), "USDJPY": ("JPY=X", 3, .015),
+    "GBPJPY": ("GBPJPY=X", 3, .03), "USDCAD": ("CAD=X", 5, .00012), "AUDUSD": ("AUDUSD=X", 5, .00012),
+}
+SLOT_GRACE_HOURS = 6                 # itni der tak late post chalegi
 RED_CURRENCIES = {"USD"}             # jaise {"USD", "EUR", "GBP"}
 RED_REMIND_MINUTES = 75              # news se itne minute pehle tak reminder
 NEWS_MAX_PER_DAY = 8

@@ -11,7 +11,15 @@ new = lambda: dict(slots={}, red={}, news=[])
 assert list(bot.due_slots(T(28, 7, 59), new())) == []
 assert list(bot.due_slots(T(28, 8, 7), new())) == ["rates", "redday"]
 assert list(bot.due_slots(T(28, 8, 22), dict(new(), slots={"2026-12-28:rates": "x"}))) == ["redday"]
-assert list(bot.due_slots(T(28, 11, 30), new())) == []
+assert list(bot.due_slots(T(28, 14, 30), new())) == ["levels", "pairs", "gold"]
+
+# chhutti: sirf news
+D = lambda y, m, d: datetime(y, m, d, 9, tzinfo=bot.IST)
+for d in (D(2026, 12, 26), D(2026, 12, 27), D(2026, 12, 25), D(2027, 1, 1), D(2027, 3, 26), D(2028, 4, 14)):
+    assert not bot.trading_day(d.date()), d
+    assert list(bot.due_slots(d, new())) == ["redday"]
+for d in (D(2026, 12, 28), D(2026, 12, 31), D(2027, 1, 4), D(2027, 3, 25), D(2027, 3, 29)):
+    assert bot.trading_day(d.date()), d
 
 # red folder reminder
 ev = [dict(title="CPI", cur="USD", at=T(28, 19), forecast="-", previous="-"),
@@ -53,9 +61,9 @@ bot.send = broken
 assert bot.auto() == 1
 assert not bot.load()["slots"] and not bot.load()["red"]
 bot.send = sent.append
-assert bot.auto() == 0 and len(sent) == 3, len(sent)      # red alert + btc + news
-assert "&lt;b&gt;&amp;" in sent[2][1]
-assert bot.auto() == 0 and len(sent) == 3
+assert bot.auto() == 0 and len(sent) == 4, len(sent)      # red alert + gold (late) + btc + news
+assert "&lt;b&gt;&amp;" in sent[3][1]
+assert bot.auto() == 0 and len(sent) == 4
 
 # token kabhi log mein na aaye
 os.environ["TELEGRAM_BOT_TOKEN"] = "123:SECRET"
