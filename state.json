@@ -8,7 +8,8 @@
   "2026-12-28:gold": "2026-12-28T14:24:02.039007+05:30",
   "2026-12-28:btc": "2026-12-28T22:36:56.569011+05:30",
   "2026-12-28:summary": "2026-12-28T22:36:56.569011+05:30",
-  "2026-12-29:rates": "2026-12-29T08:00:05.228575+05:30"
+  "2026-12-29:rates": "2026-12-29T08:00:05.228575+05:30",
+  "2026-12-29:redday": "2026-12-29T08:05:05.206527+05:30"
  },
  "red": {},
  "news": [
@@ -36,6 +37,11 @@
    "title": "Gold inches higher as investors await Fed minutes for rate clues",
    "link": "https://www.livemint.com/market/gold-inches-higher-as-investors-await-fed-minutes-for-rate-clues-11798504488032.html",
    "at": "2026-12-29T07:00:05.234659+05:30"
+  },
+  {
+   "title": "Gold edges higher amid geopolitical risks, but Fed hike bets cap upside",
+   "link": "https://www.investing.com/news/commodities-news/gold-edges-higher-amid-geopolitical-risks-but-fed-hike-bets-cap-upside-5105690",
+   "at": "2026-12-29T08:05:05.206527+05:30"
   }
  ]
 }
