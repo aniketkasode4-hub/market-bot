@@ -15,7 +15,8 @@
   "2026-12-29:gold": "2026-12-29T14:00:05.279495+05:30",
   "2026-12-29:btc": "2026-12-29T17:00:05.094636+05:30",
   "2026-12-29:summary": "2026-12-29T21:00:05.347645+05:30",
-  "2026-12-30:rates": "2026-12-30T08:00:05.229707+05:30"
+  "2026-12-30:rates": "2026-12-30T08:00:05.229707+05:30",
+  "2026-12-30:redday": "2026-12-30T08:05:05.182895+05:30"
  },
  "red": {},
  "news": [
@@ -83,6 +84,11 @@
    "title": "Strategy adds 2,500 BTC, but Bitcoin holdings per share fall 5%",
    "link": "https://cointelegraph.com/news/strategy-bought-2500-bitcoin-but-btc-per-share-fell-5?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
    "at": "2026-12-30T07:00:05.320608+05:30"
+  },
+  {
+   "title": "Gold holds losses as investors await Fed minutes amid rate-hike concerns",
+   "link": "https://www.investing.com/news/commodities-news/gold-holds-losses-as-investors-await-fed-minutes-amid-ratehike-concerns-5106998",
+   "at": "2026-12-30T08:05:05.182895+05:30"
   }
  ]
 }
