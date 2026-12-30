@@ -21,7 +21,8 @@
   "2026-12-30:pairs": "2026-12-30T09:05:05.317185+05:30",
   "2026-12-30:gold": "2026-12-30T14:00:05.116119+05:30",
   "2026-12-30:rednews": "2026-12-30T15:19:09.157254+05:30",
-  "2026-12-30:redpoll": "2026-12-30T15:19:09.157254+05:30"
+  "2026-12-30:redpoll": "2026-12-30T15:19:09.157254+05:30",
+  "2026-12-30:btc": "2026-12-30T17:00:05.262390+05:30"
  },
  "red": {},
  "news": [
@@ -114,6 +115,11 @@
    "title": "Bitcoin buyers on Coinbase, Binance in focus as $50K breakout stays play",
    "link": "https://cointelegraph.com/markets/bitcoin-buyers-coinbase-binance-focus-50k-breakout-in-play?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
    "at": "2026-12-30T16:00:05.106055+05:30"
+  },
+  {
+   "title": "Rupee lingers near one-month low as dollar climbs, oil firms step up bids",
+   "link": "https://economictimes.indiatimes.com/markets/forex/forex-news/india-rupee-rupee-lingers-near-one-month-low-as-dollar-climbs-oil-firms-step-up-bids/articleshow/137167014.cms",
+   "at": "2026-12-30T17:00:05.262390+05:30"
   }
  ]
 }
