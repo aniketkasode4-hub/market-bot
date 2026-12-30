@@ -8,7 +8,7 @@ on:
         description: "Kya chalana hai"
         type: choice
         default: test
-        options: [test, demo, chatid, auto]
+        options: [test, demo, chatid, fix, auto]
 permissions:
   contents: write
   actions: write
@@ -36,7 +36,7 @@ jobs:
         run: |
           git config user.name "market-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ "$TASK" = auto ]; then python bot.py loop; else python bot.py "$TASK"; fi
+          if [ "$TASK" = auto ]; then python bot.py loop; elif [ "$TASK" = fix ]; then python fix.py; else python bot.py "$TASK"; fi
       - name: Agla run chalu karo
         if: ${{ !cancelled() && (inputs.task || 'auto') == 'auto' }}
         env:
