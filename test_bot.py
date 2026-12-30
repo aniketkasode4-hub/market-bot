@@ -52,7 +52,7 @@ real, cal = bot.red_events, [dict(title="FOMC Meeting Minutes", cur="USD", impac
                              dict(title="Unemployment Claims", cur="USD", impact="Low", at=T(31, 19), forecast="188K", previous="181K")]
 bot.cal_cached = lambda: cal
 p = bot.post_redpoll(T(30, 15))
-assert "Aaj raat 12:30 AM: USD FOMC Meeting Minutes" in p["question"] and 2 <= len(p["options"]) <= 10
+assert "Tonight 12:30 AM: USD FOMC Meeting Minutes" in p["question"] and 2 <= len(p["options"]) <= 10
 assert all(len(o) <= 100 for o in p["options"])
 assert "FOMC" in bot.post_rednews(T(30, 15))[1] and "Unemployment" not in bot.post_rednews(T(30, 15))[1]
 assert bot.post_redpoll(T(31, 9)) is None and bot.post_rednews(T(29, 9)) is None

@@ -14,7 +14,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 HERE = Path(__file__).parent
 STATE = HERE / "state.json"
 UA = {"User-Agent": "Mozilla/5.0 (market-bot)"}
-NOTE = "\n\n<i>Sirf education ke liye, financial advice nahi.</i>"
+NOTE = "\n\n<i>For educational purposes only. Not financial advice.</i>"
 esc = html.escape
 
 
@@ -242,13 +242,13 @@ def rate_lines(r):
             f"🥈 Silver: <b>${r['silver']:,.2f}</b>  {arrow(r['s_ch'])}\n"
             f"₿ Bitcoin: <b>${r['btc']:,.0f}</b>  {arrow(r['b_ch'])}\n"
             f"💵 USD/INR: <b>₹{r['inr']:.2f}</b>  {arrow(r['i_ch'])}\n\n"
-            f"🇮🇳 Gold 10g: <b>₹{r['gold10']:,.0f}</b>\n<i>(international rate, duty/GST ke bina)</i>")
+            f"🇮🇳 Gold 10g: <b>₹{r['gold10']:,.0f}</b>\n<i>(international rate, excluding duty and GST)</i>")
 
 
 def post_rates(now):
     r = rates()
-    cl = "\n⏸ <i>Gold market abhi band hai, ye last rate hai.</i>" if r["closed"] else ""
-    return cards.rates(r, now, "TODAY'S RATES"), f"☀️ <b>Aaj ke Rates</b> | {now:%d %b %Y}\n\n{rate_lines(r)}{cl}"
+    cl = "\n⏸ <i>The gold market is closed. These are the last traded rates.</i>" if r["closed"] else ""
+    return cards.rates(r, now, "TODAY'S RATES"), f"☀️ <b>Today's Market Rates</b> | {now:%d %b %Y}\n\n{rate_lines(r)}{cl}"
 
 
 def event_lines(ev, now):
@@ -266,7 +266,7 @@ def red_today(now):
 
 def when(e, now):
     late = e["at"].date() != now.date()
-    return ("Aaj raat " if late else "Aaj ") + f"{e['at']:%I:%M %p}".lstrip("0")
+    return ("Tonight " if late else "Today ") + f"{e['at']:%I:%M %p}".lstrip("0")
 
 
 def calendar_card(ev, now, title):
@@ -285,8 +285,8 @@ def post_rednews(now):
     if not ev:
         return None
     return (calendar_card(ev, now, "RED FOLDER NEWS TODAY"),
-            f"🚨 <b>Bhai, aaj RED FOLDER news hai!</b>\n\n{event_lines(ev[:5], now)}\n\n"
-            "⚠️ News ke time gold mein tez move aa sakta hai, risk sambhal ke." + NOTE)
+            f"🚨 <b>High-Impact News Today</b>\n\n{event_lines(ev[:5], now)}\n\n"
+            "⚠️ Gold can move sharply around this release. Manage your risk." + NOTE)
 
 
 def post_redpoll(now):
@@ -294,7 +294,7 @@ def post_redpoll(now):
     if not ev:
         return None
     names = ", ".join(dict.fromkeys(e["title"] for e in ev[:3]))
-    return dict(question=f"🔴 {when(ev[0], now)}: {ev[0]['cur']} {names}. Gold (XAUUSD) ka direction kya rahega?"[:300],
+    return dict(question=f"🔴 {when(ev[0], now)}: {ev[0]['cur']} {names}. What is your bias on Gold (XAUUSD)?"[:300],
                 options=C.POLL_OPTIONS)
 
 
@@ -324,13 +324,13 @@ def chart_post(now, sym, head, a, dp):
     return cards.chart(a, now, sym, dp), "\n".join(L) + NOTE
 
 
-LEVEL_NOTE = ("\n\n📌 <i>Entry = zone ka pehla touch. Backtest mein aise 10 mein se lagbhag 3-4 level hi TP tak gaye, "
-              "isliye SL zaroori hai.</i>" + NOTE)
+LEVEL_NOTE = ("\n\n📌 <i>Entry is at the first touch of the zone. In backtests, only about 3 to 4 out of 10 such levels "
+              "reached TP, so always use a stop loss.</i>" + NOTE)
 
 
 def level_lines(items, dp):
     return "\n".join(f"{'🔴 SELL' if x['sell'] else '🟢 BUY'}  <b>{x['e']:,.{dp}f}</b> | SL {x['sl']:,.{dp}f} | TP {x['tp']:,.{dp}f}"
-                     for x in items) or "Paas mein koi naya level nahi"
+                     for x in items) or "No fresh level nearby"
 
 
 def post_levels(now):
@@ -345,7 +345,7 @@ def post_levels(now):
         h1 = h1 or (shift(b[1], off), it)
         out.append(f"<b>{tf}</b>\n{level_lines(it, 2)}")
     return (cards.levels(*h1, spot("XAU"), now, "XAUUSD  H1 LEVELS", 2),
-            f"🥇 <b>Gold ke Aaj ke Level</b> | {now:%d %b}\n\n" + "\n\n".join(out) + LEVEL_NOTE)
+            f"🥇 <b>Gold Key Levels</b> | {now:%d %b}\n\n" + "\n\n".join(out) + LEVEL_NOTE)
 
 
 def post_pairs(now):
@@ -356,7 +356,7 @@ def post_pairs(now):
     with ThreadPoolExecutor(3) as pool:
         rows = list(pool.map(one, C.PAIRS))
     return (cards.pairs(rows, now),
-            f"💱 <b>Currency Pairs ke Level (H4)</b> | {now:%d %b}\n\n"
+            f"💱 <b>Currency Pairs Key Levels (H4)</b> | {now:%d %b}\n\n"
             + "\n\n".join(f"<b>{p}</b>\n{level_lines(it, dp)}" for p, dp, _, it in rows) + LEVEL_NOTE)
 
 
@@ -364,7 +364,7 @@ def post_summary(now):
     r = rates()
     head, tip = C.TIPS[now.date().toordinal() % len(C.TIPS)]
     return (cards.rates(r, now, "MARKET SUMMARY", (head, tip)),
-            f"🌙 <b>Aaj ka Market Summary</b> | {now:%d %b}\n\n{rate_lines(r)}\n\n"
+            f"🌙 <b>Daily Market Summary</b> | {now:%d %b}\n\n{rate_lines(r)}\n\n"
             f"📚 <b>Strategy Tip: {esc(head)}</b>\n{esc(tip)}{NOTE}")
 
 
@@ -374,7 +374,7 @@ ICON = {"GOLD": "🥇", "BITCOIN": "₿", "FED / US DATA": "🏦", "FOREX": "�
 def post_news(n):
     return cards.news(n, n["at"].astimezone(IST)), (
         f"{ICON.get(n['cat'], '📰')} <b>{esc(n['title'][:300])}</b>\n\n"
-        f"🔗 <a href=\"{esc(n['link'], quote=True)}\">Poori news: {esc(n['src'])}</a>")
+        f"🔗 <a href=\"{esc(n['link'], quote=True)}\">Read more: {esc(n['src'])}</a>")
 
 
 # ---------- telegram ----------
@@ -423,7 +423,7 @@ def chatid():
                 seen[v["chat"]["id"]] = 1
     for cid in seen:
         try:
-            tg("sendMessage", data=dict(chat_id=cid, text=f"Is group ki ID: {cid}"))
+            tg("sendMessage", data=dict(chat_id=cid, text=f"Group ID: {cid}"))
         except RuntimeError as e:
             print(e)
     print(f"{len(seen)} group mile." if seen else "Koi group nahi mila: group mein ek message bhejo aur dobara chalao.")
@@ -505,8 +505,8 @@ def auto():
         for at, ev in due_red(now, state, red_events()).items():
             mins = int((at - now).total_seconds() // 60)
             send((calendar_card(ev, now, f"RED NEWS IN {mins} MIN"),
-                  f"⏰ <b>Alert: {mins} minute mein RED FOLDER news!</b>\n\n{event_lines(ev, now)}\n\n"
-                  "⚠️ Spread aur volatility badh sakti hai." + NOTE))
+                  f"⏰ <b>High-Impact News in {mins} Minutes</b>\n\n{event_lines(ev, now)}\n\n"
+                  "⚠️ Spreads and volatility may increase around the release." + NOTE))
             state["red"][at.isoformat()] = now.isoformat()
             save(state, now)
             print("posted: red alert")
@@ -600,7 +600,7 @@ def demo():
     def red():
         ev = red_events()[:3]
         return [(calendar_card(ev[:1], now, "RED FOLDER NEWS (SAMPLE)"),
-                 f"🚨 <b>RED FOLDER news aisi dikhegi</b> (is hafte ki news)\n\n{event_lines(ev, now)}{NOTE}")] if ev else []
+                 f"🚨 <b>Sample: high-impact news post</b>\n\n{event_lines(ev, now)}{NOTE}")] if ev else []
 
     def latest():
         out = []

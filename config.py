@@ -11,7 +11,7 @@ SLOTS = {                            # IST time
     "summary": "21:00",              # din ka summary + strategy tip
 }
 GRACE = {"rednews": 14, "redpoll": 14}   # in post ke liye alag se kitne ghante late chalega
-POLL_OPTIONS = ["📈 Buy (Gold upar jayega)", "📉 Sell (Gold neeche jayega)", "↔️ Sideways"]
+POLL_OPTIONS = ["📈 Buy (Gold goes up)", "📉 Sell (Gold goes down)", "↔️ Sideways"]
 EVERY_DAY = {"rednews", "redpoll"}               # chhutti ke din bhi (baaki slot sirf trading day)
 LOOP_MINUTES = 330                   # ek run itni der chalta hai
 PAIRS = {                            # Yahoo naam, decimal, spread
@@ -47,16 +47,16 @@ TOPICS = [
 BLOCK = (r"according to fxstreet data|prediction|to buy|how to|opinion|explained|sponsored|dividend|"
          r"podcast|giveaway|casino|gold medal|gold card|interview|week ahead|\bquiz\b|what went right|\?$")
 TIPS = [
-    ("Risk pehle, profit baad mein", "Ek trade mein account ka 1% se zyada risk mat lo. 10 loss lagatar aaye tab bhi game mein rahoge."),
-    ("Order Block kahan dekhein", "Demand OB swing BOTTOM par, supply OB swing TOP par. Beech range ke OB aksar fail hote hain."),
-    ("BOS vs CHOCH", "BOS = trend jaari hai. CHOCH = trend badalne ka pehla ishara. CHOCH ke baad confirmation ka wait karo."),
-    ("FVG ka sahi use", "Fair Value Gap akela kaafi nahi. OB ke saath mile (DFVG / SFVG) tab zone zyada mazboot hota hai."),
-    ("Red folder news", "CPI, NFP, FOMC ke time spread badhta hai aur stop slip hota hai. News se pehle nayi entry se bacho."),
-    ("Higher timeframe pehle", "Zone M30 ya upar se lo, entry chhote timeframe par dhundo. Ulta karoge to noise mein phasoge."),
-    ("Candle close ka wait", "Level sirf wick se toota to breakout nahi. Body close dekho, phir faisla lo."),
-    ("Stop loss ki jagah", "Stop zone ke paar rakho, apni marzi ke number par nahi. Stop bada lage to lot size chhota karo."),
-    ("Risk : Reward", "Kam se kam 1:2 dhundo. 40% win rate par bhi 1:2 se hisaab positive rehta hai (kharche se pehle)."),
-    ("Overtrading", "Din ke 2 loss ke baad screen band. Revenge trade sabse mehnga trade hota hai."),
-    ("Dollar aur Gold", "Gold aksar US dollar aur bond yields ke ulta chalta hai. Entry se pehle DXY par ek nazar daalo."),
-    ("Trading journal", "Har trade ka screenshot aur reason likho. 30 trade ke baad apni galti khud dikhne lagegi."),
+    ("Risk First, Profit Second", "Risk no more than 1% of your account on a single trade. Ten losses in a row should not take you out of the game."),
+    ("Where to Look for Order Blocks", "Look for demand OBs at swing lows and supply OBs at swing highs. OBs in the middle of a range often fail."),
+    ("BOS vs CHOCH", "BOS signals trend continuation. CHOCH is the first hint of a reversal. Wait for confirmation after a CHOCH."),
+    ("Using Fair Value Gaps", "An FVG alone is not enough. When it lines up with an order block, the zone is considered stronger."),
+    ("Red Folder News", "Spreads widen and stops can slip around CPI, NFP and FOMC. Avoid opening new trades just before the release."),
+    ("Higher Timeframe First", "Mark your zones on M30 or higher, then look for entries on a lower timeframe. The reverse leads to noise."),
+    ("Wait for the Candle Close", "A wick through a level is not a breakout. Wait for the candle body to close beyond it before deciding."),
+    ("Stop Loss Placement", "Place the stop beyond the zone, not at a random number. If the stop is too wide, reduce the lot size."),
+    ("Risk to Reward", "Aim for at least 1:2. Even a 40% win rate stays positive at 1:2, before trading costs."),
+    ("Avoid Overtrading", "Stop for the day after two losses. Revenge trades are often the most expensive ones."),
+    ("The Dollar and Gold", "Gold often moves opposite to the US dollar and bond yields. Check the DXY before you enter."),
+    ("Keep a Trading Journal", "Save a screenshot and a reason for every trade. After 30 trades, your mistakes become clear."),
 ]
