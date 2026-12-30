@@ -17,7 +17,8 @@
   "2026-12-29:summary": "2026-12-29T21:00:05.347645+05:30",
   "2026-12-30:rates": "2026-12-30T08:00:05.229707+05:30",
   "2026-12-30:redday": "2026-12-30T08:05:05.182895+05:30",
-  "2026-12-30:levels": "2026-12-30T09:00:05.249348+05:30"
+  "2026-12-30:levels": "2026-12-30T09:00:05.249348+05:30",
+  "2026-12-30:pairs": "2026-12-30T09:05:05.317185+05:30"
  },
  "red": {},
  "news": [
@@ -90,6 +91,11 @@
    "title": "Gold holds losses as investors await Fed minutes amid rate-hike concerns",
    "link": "https://www.investing.com/news/commodities-news/gold-holds-losses-as-investors-await-fed-minutes-amid-ratehike-concerns-5106998",
    "at": "2026-12-30T08:05:05.182895+05:30"
+  },
+  {
+   "title": "Dollar perched near 22-month high ahead of Fed minutes",
+   "link": "https://economictimes.indiatimes.com/markets/forex/forex-news/dollar-perched-near-22-month-high-ahead-of-fed-minutes/articleshow/137155878.cms",
+   "at": "2026-12-30T09:05:05.317185+05:30"
   }
  ]
 }
