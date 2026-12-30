@@ -71,13 +71,28 @@ def rates():
                 i_ch=i_ch, gold10=gold * inr / 31.1035 * 10, closed=time.time() - g_t > 6 * 3600)
 
 
-def red_events():
+def calendar():
     out = []
     for e in get("https://nfs.faireconomy.media/ff_calendar_thisweek.json").json():
-        if e.get("impact") == "High" and e.get("country") in C.RED_CURRENCIES:
-            out.append(dict(title=e["title"], cur=e["country"], at=datetime.fromisoformat(e["date"]).astimezone(IST),
+        if e.get("impact") in cards.IMPACT:
+            out.append(dict(title=e["title"], cur=e["country"], impact=e["impact"],
+                            at=datetime.fromisoformat(e["date"]).astimezone(IST),
                             forecast=e.get("forecast") or "-", previous=e.get("previous") or "-"))
     return sorted(out, key=lambda e: e["at"])
+
+
+CAL = {}
+
+
+def cal_cached():
+    """Calendar site baar-baar poochhne par rok deti hai, isliye ghante mein ek baar."""
+    if time.time() - CAL.get("t", 0) > 3600:
+        CAL.update(ev=calendar(), t=time.time())
+    return CAL["ev"]
+
+
+def red_events():
+    return [e for e in cal_cached() if e["impact"] == "High" and e["cur"] in C.RED_CURRENCIES]
 
 
 def parse_date(s):
@@ -236,18 +251,51 @@ def post_rates(now):
     return cards.rates(r, now, "TODAY'S RATES"), f"☀️ <b>Aaj ke Rates</b> | {now:%d %b %Y}\n\n{rate_lines(r)}{cl}"
 
 
-def event_lines(ev):
-    return "\n\n".join(f"🔴 <b>{e['at']:%I:%M %p}</b> IST, {e['cur']} {esc(e['title'])}\n"
+def event_lines(ev, now):
+    return "\n\n".join(f"🔴 <b>{when(e, now)}</b> IST, {e['cur']} <b>{esc(e['title'])}</b>\n"
                        f"     Forecast: {esc(e['forecast'])} | Previous: {esc(e['previous'])}" for e in ev)
 
 
-def post_redday(now):
-    ev = [e for e in red_events() if now <= e["at"] < now + timedelta(hours=24)]
+def red_today(now):
+    """Ab se agli subah 8:05 tak ki red news (raat 12 ke baad wali bhi aaj mein)."""
+    end = now.replace(hour=8, minute=5, second=0, microsecond=0)
+    if end <= now:
+        end += timedelta(days=1)
+    return [e for e in red_events() if now < e["at"] < end]
+
+
+def when(e, now):
+    late = e["at"].date() != now.date()
+    return ("Aaj raat " if late else "Aaj ") + f"{e['at']:%I:%M %p}".lstrip("0")
+
+
+def calendar_card(ev, now, title):
+    """Red news jis din ki hai us din ka calendar; jagah kam ho to pehle red, phir USD."""
+    days = {e["at"].date() for e in ev}
+    rows = [e for e in cal_cached() if e["at"].date() in days and e["at"] >= now - timedelta(hours=12)] or ev
+    rank = {"High": 0, "Medium": 1, "Low": 2}
+    rows = sorted(rows, key=lambda e: (e not in ev, e["cur"] not in C.RED_CURRENCIES, rank[e["impact"]], e["at"]))[:9]
+    names = ", ".join(dict.fromkeys(e["title"] for e in ev))
+    head = f"{ev[0]['cur']}: {names}  |  {ev[0]['at']:%I:%M %p} IST".replace("|  0", "|  ")
+    return cards.calendar(sorted(rows, key=lambda e: e["at"]), now, title, head)
+
+
+def post_rednews(now):
+    ev = red_today(now)
     if not ev:
         return None
-    return (cards.events(ev[:5], now, "RED FOLDER NEWS TODAY"),
-            f"🚨 <b>Bhai, aaj RED FOLDER news hai!</b>\n\n{event_lines(ev[:5])}\n\n"
+    return (calendar_card(ev, now, "RED FOLDER NEWS TODAY"),
+            f"🚨 <b>Bhai, aaj RED FOLDER news hai!</b>\n\n{event_lines(ev[:5], now)}\n\n"
             "⚠️ News ke time gold mein tez move aa sakta hai, risk sambhal ke." + NOTE)
+
+
+def post_redpoll(now):
+    ev = red_today(now)
+    if not ev:
+        return None
+    names = ", ".join(dict.fromkeys(e["title"] for e in ev[:3]))
+    return dict(question=f"🔴 {when(ev[0], now)}: {ev[0]['cur']} {names}. Gold (XAUUSD) ka direction kya rahega?"[:300],
+                options=C.POLL_OPTIONS)
 
 
 def post_gold(now):
@@ -345,11 +393,16 @@ def tg(method, **kw):
 
 
 def send(post):
-    img, caption = post
-    data = dict(chat_id=os.environ["TELEGRAM_CHAT_ID"].strip(), caption=caption, parse_mode="HTML")
+    data = dict(chat_id=os.environ["TELEGRAM_CHAT_ID"].strip())
+    if isinstance(post, dict):
+        data.update(question=post["question"], options=json.dumps([dict(text=o) for o in post["options"]]))
+    else:
+        data.update(caption=post[1], parse_mode="HTML")
     for _ in range(3):
         try:
-            return tg("sendPhoto", data=data, files={"photo": ("post.png", cards.png(img), "image/png")})
+            if isinstance(post, dict):
+                return tg("sendPoll", data=data)
+            return tg("sendPhoto", data=data, files={"photo": ("post.png", cards.png(post[0]), "image/png")})
         except RuntimeError as e:
             p = getattr(e, "params", {})
             if p.get("migrate_to_chat_id"):
@@ -392,7 +445,7 @@ def save(s, now):
     STATE.write_text(json.dumps(s, indent=1, ensure_ascii=False), "utf-8")
 
 
-POSTS = dict(rates=post_rates, redday=post_redday, levels=post_levels, pairs=post_pairs, gold=post_gold, btc=post_btc, summary=post_summary)
+POSTS = dict(rates=post_rates, rednews=post_rednews, redpoll=post_redpoll, levels=post_levels, pairs=post_pairs, gold=post_gold, btc=post_btc, summary=post_summary)
 
 
 def trading_day(d):
@@ -413,7 +466,7 @@ def due_slots(now, state):
             continue                                  # chhutti: sirf news
         h, m = map(int, hm.split(":"))
         at = now.replace(hour=h, minute=m, second=0, microsecond=0)
-        if at <= now < at + timedelta(hours=C.SLOT_GRACE_HOURS) and f"{now:%Y-%m-%d}:{name}" not in state["slots"]:
+        if at <= now < at + timedelta(hours=C.GRACE.get(name, C.SLOT_GRACE_HOURS)) and f"{now:%Y-%m-%d}:{name}" not in state["slots"]:
             yield name
 
 
@@ -437,16 +490,6 @@ def pick_news(now, state, items):
                                              for n in state["news"])), None)
 
 
-RED = {}
-
-
-def red_cached():
-    """Calendar site baar-baar poochhne par rok deti hai, isliye ghante mein ek baar."""
-    if time.time() - RED.get("t", 0) > 3600:
-        RED.update(ev=red_events(), t=time.time())
-    return RED["ev"]
-
-
 def auto():
     now = datetime.now(IST)
     state, failed = load(), []
@@ -459,10 +502,10 @@ def auto():
             print(f"ERROR {name}: {type(e).__name__}: {e}")
 
     def red():
-        for at, ev in due_red(now, state, red_cached()).items():
+        for at, ev in due_red(now, state, red_events()).items():
             mins = int((at - now).total_seconds() // 60)
-            send((cards.events(ev, now, f"RED NEWS IN {mins} MIN"),
-                  f"⏰ <b>Alert: {mins} minute mein RED FOLDER news!</b>\n\n{event_lines(ev)}\n\n"
+            send((calendar_card(ev, now, f"RED NEWS IN {mins} MIN"),
+                  f"⏰ <b>Alert: {mins} minute mein RED FOLDER news!</b>\n\n{event_lines(ev, now)}\n\n"
                   "⚠️ Spread aur volatility badh sakti hai." + NOTE))
             state["red"][at.isoformat()] = now.isoformat()
             save(state, now)
@@ -535,7 +578,8 @@ def preview():
     ev = red_events()
     print("red events this week:", [(e["title"], f"{e['at']:%d %b %H:%M}") for e in ev])
     if ev:
-        posts["red"] = (cards.events(ev[:3], now, "RED FOLDER NEWS TODAY"), event_lines(ev[:3]))
+        posts["red"] = (calendar_card(ev[:1], now, "RED FOLDER NEWS TODAY"), event_lines(ev[:1], now))
+    print("poll:", post_redpoll(now))
     items = news(now, 72)
     for i in items[:20]:
         print(i["score"], i["cat"], "|", i["src"], "|", i["title"])
@@ -555,8 +599,8 @@ def demo():
 
     def red():
         ev = red_events()[:3]
-        return [(cards.events(ev, now, "RED FOLDER NEWS (SAMPLE)"),
-                 f"🚨 <b>RED FOLDER news aisi dikhegi</b> (is hafte ki news)\n\n{event_lines(ev)}{NOTE}")] if ev else []
+        return [(calendar_card(ev[:1], now, "RED FOLDER NEWS (SAMPLE)"),
+                 f"🚨 <b>RED FOLDER news aisi dikhegi</b> (is hafte ki news)\n\n{event_lines(ev, now)}{NOTE}")] if ev else []
 
     def latest():
         out = []

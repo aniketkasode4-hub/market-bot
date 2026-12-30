@@ -2,14 +2,17 @@
 BRAND = "BIG BULL TRADER"      # image ke upar ka naam
 SLOTS = {                            # IST time
     "rates": "08:00",                # rate card
-    "redday": "08:05",               # aaj ki red folder news (ho tabhi)
+    "rednews": "08:05",              # red folder news ki calendar photo (ho tabhi)
+    "redpoll": "08:06",              # usi news par Buy / Sell poll
     "levels": "09:00",               # gold ke level (entry, SL, TP)
     "pairs": "09:05",                # 6 currency pair ke H4 level
     "gold": "14:00",                 # XAUUSD chart (Mon-Fri)
     "btc": "17:00",                  # Bitcoin chart
     "summary": "21:00",              # din ka summary + strategy tip
 }
-EVERY_DAY = {"redday"}               # chhutti ke din bhi (baaki slot sirf trading day)
+GRACE = {"rednews": 14, "redpoll": 14}   # in post ke liye alag se kitne ghante late chalega
+POLL_OPTIONS = ["📈 Buy (Gold upar jayega)", "📉 Sell (Gold neeche jayega)", "↔️ Sideways"]
+EVERY_DAY = {"rednews", "redpoll"}               # chhutti ke din bhi (baaki slot sirf trading day)
 LOOP_MINUTES = 330                   # ek run itni der chalta hai
 PAIRS = {                            # Yahoo naam, decimal, spread
     "EURUSD": ("EURUSD=X", 5, .00012), "GBPUSD": ("GBPUSD=X", 5, .00012), "USDJPY": ("JPY=X", 3, .015),

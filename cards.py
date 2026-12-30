@@ -76,22 +76,49 @@ def rates(r, now, title, tip=None):
     return im
 
 
-def events(ev, now, title):
+IMPACT = {"High": (222, 24, 24), "Medium": (245, 130, 20), "Low": (240, 205, 30)}
+
+
+def folder(d, x, y, c):
+    d.polygon([(x, y + 4), (x + 4, y), (x + 14, y), (x + 18, y + 5), (x + 36, y + 5), (x + 36, y + 26), (x, y + 26)],
+              fill=c, outline=(90, 90, 90))
+
+
+def calendar(rows, now, title, head):
+    """Economic calendar jaisi table. rows = ek ya do din ke event, red wali line ubhri hui."""
     im, d = base(title, now, RED)
-    h = min(200, 700 // len(ev))
-    y = 190
-    for e in ev:
-        d.rounded_rectangle((60, y, W - 60, y + h - 16), 18, fill=PANEL)
-        d.rounded_rectangle((60, y, 72, y + h - 16), 5, fill=RED)
-        m = y + (h - 16) // 2
-        text(d, (100, m), f"{e['at']:%I:%M %p}", 42, RED, True)
-        text(d, (100, m + 38), f"{e['at']:%a %d %b} IST", 23, DIM)
-        size = 40
-        while d.textlength(f"{e['cur']}  {e['title']}", font=font(size)) > 800 and size > 22:
-            size -= 2
-        text(d, (380, m), f"{e['cur']}  {e['title']}", size, TXT, True)
-        text(d, (380, m + 38), f"Forecast {e['forecast']}     Previous {e['previous']}", 25, DIM)
+    ink, grey = (25, 28, 34), (110, 116, 128)
+    size = 40
+    while d.textlength(head, font=font(size)) > W - 200 and size > 24:
+        size -= 2
+    d.rounded_rectangle((60, 184, W - 60, 262), 14, fill=RED)
+    text(d, (W / 2, 223), head, size, (255, 255, 255), True, "mm")
+    y, h = 286, 50
+    d.rectangle((60, y, W - 60, y + h), fill=(52, 84, 140))
+    for x, s, a in ((85, "Date", "lm"), (195, "Time", "lm"), (345, "Currency", "lm"), (480, "Impact", "lm"),
+                    (590, "Event", "lm"), (1055, "Forecast", "rm"), (1195, "Previous", "rm")):
+        text(d, (x, y + h / 2), s, 24, (255, 255, 255), anchor=a)
+    y += h
+    h, last = min(78, (H - 80 - y) // len(rows)), None
+    for e in rows:
+        red = e["impact"] == "High"
+        d.rectangle((60, y, W - 60, y + h), fill=(255, 226, 226) if red else (250, 251, 253))
+        d.line((60, y, W - 60, y), fill=(214, 219, 228))
+        m, col = y + h / 2, (190, 16, 16) if red else ink
+        if e["at"].date() != last:
+            last = e["at"].date()
+            text(d, (85, m), f"{e['at']:%d %b}", 24, ink, anchor="lm")
+        text(d, (195, m), f"{e['at']:%I:%M %p}".lstrip("0"), 26, col, anchor="lm")
+        text(d, (365, m), e["cur"], 26, col, anchor="lm")
+        folder(d, 498, m - 13, IMPACT.get(e["impact"], (170, 170, 170)))
+        size, room = 30 if red else 26, 345
+        while d.textlength(e["title"], font=font(size)) > room and size > 17:
+            size -= 1
+        text(d, (590, m), e["title"], size, col, red, "lm")
+        text(d, (1055, m), e["forecast"], 25, ink if e["forecast"] != "-" else grey, anchor="rm")
+        text(d, (1195, m), e["previous"], 25, ink if e["previous"] != "-" else grey, anchor="rm")
         y += h
+    d.rectangle((60, 286, W - 60, y), outline=(150, 160, 180), width=2)
     return im
 
 
