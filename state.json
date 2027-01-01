@@ -1,6 +1,5 @@
 {
  "slots": {
-  "2026-12-26:summary": "2026-12-26T21:36:01.171529+05:30",
   "2026-12-27:rates": "2026-12-27T08:24:58.159136+05:30",
   "2026-12-27:redday": "2026-12-27T08:24:58.159136+05:30",
   "2026-12-27:gold": "2026-12-27T15:35:51.377886+05:30",
@@ -174,6 +173,11 @@
    "title": "MCX copper rate today: Prices up 7% per kg after Donald Trump's fresh tariff announcement - What investors should know",
    "link": "https://www.livemint.com/market/commodities/mcx-copper-rate-today-prices-up-7-per-kg-after-donald-trumps-fresh-tariff-announcement-what-investors-should-know-11798694208934.html",
    "at": "2026-12-31T14:05:05.292110+05:30"
+  },
+  {
+   "title": "Trump hikes Canada auto tariffs to 35%",
+   "link": "https://www.cnbc.com/2026/12/31/trump-canada-auto-tariffs.html",
+   "at": "2027-01-01T07:00:05.000174+05:30"
   }
  ]
 }
