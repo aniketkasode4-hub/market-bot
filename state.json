@@ -28,7 +28,8 @@
   "2026-12-31:redpoll": "2026-12-31T08:10:05.600869+05:30",
   "2026-12-31:pairs": "2026-12-31T09:05:05.568368+05:30",
   "2026-12-31:btc": "2026-12-31T17:00:05.428702+05:30",
-  "2026-12-31:summary": "2026-12-31T21:00:05.122817+05:30"
+  "2026-12-31:summary": "2026-12-31T21:00:05.122817+05:30",
+  "2027-01-01:rednews": "2027-01-01T08:05:05.000151+05:30"
  },
  "red": {
   "2026-12-31T00:30:00+05:30": "2026-12-30T23:15:05.279657+05:30"
@@ -178,6 +179,11 @@
    "title": "Trump hikes Canada auto tariffs to 35%",
    "link": "https://www.cnbc.com/2026/12/31/trump-canada-auto-tariffs.html",
    "at": "2027-01-01T07:00:05.000174+05:30"
+  },
+  {
+   "title": "Central banks sensitive to gold prices, but 2027 buying may beat 10-year average: WGC’s Kavita Chacko",
+   "link": "https://www.livemint.com/market/mark-to-market/central-banks-gold-buying-2027-gold-prices-india-world-gold-council-11798704953310.html",
+   "at": "2027-01-01T08:05:05.000151+05:30"
   }
  ]
 }
