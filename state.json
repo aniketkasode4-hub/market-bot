@@ -1,7 +1,5 @@
 {
  "slots": {
-  "2026-12-27:rates": "2026-12-27T08:24:58.159136+05:30",
-  "2026-12-27:redday": "2026-12-27T08:24:58.159136+05:30",
   "2026-12-27:gold": "2026-12-27T15:35:51.377886+05:30",
   "2026-12-27:summary": "2026-12-27T22:26:53.950586+05:30",
   "2026-12-28:gold": "2026-12-28T14:24:02.039007+05:30",
@@ -185,6 +183,11 @@
    "title": "Central banks sensitive to gold prices, but 2027 buying may beat 10-year average: WGC’s Kavita Chacko",
    "link": "https://www.livemint.com/market/mark-to-market/central-banks-gold-buying-2027-gold-prices-india-world-gold-council-11798704953310.html",
    "at": "2027-01-01T08:05:05.000151+05:30"
+  },
+  {
+   "title": "Rupee poised for muted kickoff to 2027, 94 support tipped to draw RBI defence",
+   "link": "https://economictimes.indiatimes.com/markets/forex/rupee-poised-for-muted-kickoff-to-2027-94-support-tipped-to-draw-rbi-defence/articleshow/137214900.cms",
+   "at": "2027-01-01T09:15:05.000165+05:30"
   }
  ]
 }
