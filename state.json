@@ -1,6 +1,5 @@
 {
  "slots": {
-  "2026-12-27:summary": "2026-12-27T22:26:53.950586+05:30",
   "2026-12-28:gold": "2026-12-28T14:24:02.039007+05:30",
   "2026-12-28:btc": "2026-12-28T22:36:56.569011+05:30",
   "2026-12-28:summary": "2026-12-28T22:36:56.569011+05:30",
@@ -27,22 +26,13 @@
   "2026-12-31:btc": "2026-12-31T17:00:05.428702+05:30",
   "2026-12-31:summary": "2026-12-31T21:00:05.122817+05:30",
   "2027-01-01:rednews": "2027-01-01T08:05:05.000151+05:30",
-  "2027-01-01:redpoll": "2027-01-01T08:10:05.000181+05:30"
+  "2027-01-01:redpoll": "2027-01-01T08:10:05.000181+05:30",
+  "2027-01-02:rednews": "2027-01-02T08:05:05.000136+05:30"
  },
  "red": {
   "2026-12-31T00:30:00+05:30": "2026-12-30T23:15:05.279657+05:30"
  },
  "news": [
-  {
-   "title": "Bitcoin’s government adoption came with a hefty price tag in 2026",
-   "link": "https://cointelegraph.com/magazine/bitcoins-government-adoption-hefty-price-tag-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "at": "2026-12-27T22:26:53.950586+05:30"
-  },
-  {
-   "title": "Gold slips as Fed rate-hike bets dampen appeal",
-   "link": "https://www.livemint.com/market/gold-slips-as-fed-rate-hike-bets-dampen-appeal-11798418388173.html",
-   "at": "2026-12-28T07:09:29.735278+05:30"
-  },
   {
    "title": "Gold prices slip as Fed rate hike bets, firm dollar weigh",
    "link": "https://www.investing.com/news/commodities-news/gold-prices-slip-as-fed-rate-hike-bets-firm-dollar-weigh-5104231",
